@@ -15,8 +15,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ slug: 
   }
 
   const [result] = await db().query(
-    "UPDATE users u JOIN brand_access b ON b.user_id = u.id SET u.name = ? WHERE u.id = ? AND b.brand_slug = ?",
-    [name.trim(), Number(id), slug],
+    "UPDATE users SET name = ? WHERE id = ?",
+    [name.trim(), Number(id)],
   );
   if ((result as { affectedRows: number }).affectedRows === 0) return NextResponse.json({ error: "User not found" }, { status: 404 });
 

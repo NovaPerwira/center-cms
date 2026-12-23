@@ -10,8 +10,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   if (!token || !(await verifyBrandToken(token, slug))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const [rows] = await db().query(
-    "SELECT u.id, u.email, u.name, u.created_at FROM users u JOIN brand_access b ON b.user_id = u.id WHERE b.brand_slug = ? ORDER BY u.id",
-    [slug],
+    "SELECT id, email, name, created_at FROM users ORDER BY id",
   );
   return NextResponse.json(rows);
 }

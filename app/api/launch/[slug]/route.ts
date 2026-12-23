@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { findBrand } from "@/lib/brands";
-import { db } from "@/lib/db";
+import { brandsOf } from "@/lib/auth";
 import { getSession, signBrandToken } from "@/lib/session";
 
 /**
@@ -15,8 +15,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const session = await getSession();
   if (!session) return NextResponse.redirect(new URL(`/login?brand=${encodeURIComponent(slug)}`, req.url));
 
-  const [rows] = await db().query("SELECT brand_slug FROM brand_access WHERE user_id = ?", [session.userId]);
-  const allowed = (rows as { brand_slug: string }[]).map((r) => r.brand_slug);
+  const allowed = await brandsOf(session.userId);
   if (!allowed.includes(slug)) return NextResponse.json({ error: "You do not have access to this CMS" }, { status: 403 });
 
   const token = await signBrandToken(session, slug, allowed);

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { BRANDS } from "@/lib/brands";
-import { db } from "@/lib/db";
+import { brandsOf } from "@/lib/auth";
 import { getSession } from "@/lib/session";
 
 /** The portal: after login the user picks which brand CMS to open. */
@@ -8,8 +8,7 @@ export default async function Portal() {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const [rows] = await db().query("SELECT brand_slug FROM brand_access WHERE user_id = ?", [session.userId]);
-  const allowed = new Set((rows as { brand_slug: string }[]).map((r) => r.brand_slug));
+  const allowed = new Set(await brandsOf(session.userId));
 
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-8 p-8">

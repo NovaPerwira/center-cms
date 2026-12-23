@@ -1,3 +1,4 @@
+import { BRANDS } from "@/lib/brands";
 import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/password.mjs";
 
@@ -15,10 +16,9 @@ export async function authenticate(email: string, password: string): Promise<Cen
   return { id: user.id, email: user.email, name: user.name };
 }
 
-/** Brand slugs the user may open. */
-export async function brandsOf(userId: number): Promise<string[]> {
-  const [rows] = await db().query("SELECT brand_slug FROM brand_access WHERE user_id = ?", [userId]);
-  return (rows as { brand_slug: string }[]).map((r) => r.brand_slug);
+/** Brand slugs the user may open. Every user is a super admin: all brands. (`brand_access` is no longer consulted.) */
+export async function brandsOf(_userId: number): Promise<string[]> {
+  return BRANDS.map((b) => b.slug);
 }
 
 /** `Authorization: Bearer <token>` from a server-to-server call. */
